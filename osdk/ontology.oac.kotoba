@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-2424
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.communitytrainingpractice.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-2424")
+  (:iri-base "https://itonami.cloud/ns/community-training-practice#")
+
+  (class :community-training-practice/TrainingPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:community-training-practice/DomainGovernedArtifact])
+    (:primary-key :community-training-practice/planId)
+    (:required [:community-training-practice/planId :community-training-practice/title :community-training-practice/totalHours :community-training-practice/status :community-training-practice/cohortId])
+    (:invariant "All referenced CurriculumModule instances must have isRegistered=true and must not be fabricated outside the catalog.")
+    (:meaning "Hard invariant enforcing that every cited module must be REGISTERED and belong to this practice; no invented curriculum is permitted."))
+
+  (class :community-training-practice/CurriculumModule
+    (:extends [:kotoba/Resource])
+    (:implements [:community-training-practice/DomainGovernedArtifact])
+    (:primary-key :community-training-practice/moduleId)
+    (:required [:community-training-practice/moduleId :community-training-practice/moduleName :community-training-practice/durationHours :community-training-practice/prerequisiteIds :community-training-practice/isRegistered :community-training-practice/registeredAt :community-training-practice/planId])
+    (:invariant "For every CurriculumModule in a TrainingPlan, all prerequisiteIds must resolve to modules with a lower sequence position.")
+    (:meaning "Hard invariant enforcing that a module's prerequisites must appear earlier in the plan sequence; missing prerequisites count as violations."))
+
+  (class :community-training-practice/LearnerCohort
+    (:extends [:kotoba/Resource])
+    (:implements [:community-training-practice/DomainGovernedArtifact])
+    (:primary-key :community-training-practice/cohortId)
+    (:required [:community-training-practice/cohortId :community-training-practice/cohortName :community-training-practice/enrollmentCount :community-training-practice/startDate :community-training-practice/endDate :community-training-practice/isActive])
+    (:invariant "TrainingPlan.totalHours must equal the arithmetic sum of CurriculumModule.durationHours across all linked modules.")
+    (:meaning "Hard invariant enforcing that totalHours equals the sum of all constituent module durations."))
+
+  (class :community-training-practice/GovernanceDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:community-training-practice/DomainGovernedArtifact])
+    (:primary-key :community-training-practice/decisionId)
+    (:required [:community-training-practice/decisionId :community-training-practice/outcome :community-training-practice/rationale :community-training-practice/requiresHumanApproval :community-training-practice/decidedAt :community-training-practice/approvedBy :community-training-practice/planId])
+    (:invariant "Every GovernanceDecision must originate from a Govern stage and resolve to either commit or hold; no decision may skip the govern stage.")
+    (:meaning "Models the langgraph StateGraph cycle: intake → advise → govern → decide → commit/hold with human-approval interrupt."))
+
+  (class :community-training-practice/AdvisorRecommendation
+    (:extends [:kotoba/Resource])
+    (:implements [:community-training-practice/DomainGovernedArtifact])
+    (:primary-key :community-training-practice/recommendationId)
+    (:required [:community-training-practice/recommendationId :community-training-practice/suggestedModules :community-training-practice/confidenceScore :community-training-practice/riskFlags :community-training-practice/generatedAt :community-training-practice/planId])
+    (:invariant "AuditLedgerEntry records are immutable once written; payloadHash must be verifiable against the original event payload.")
+    (:meaning "Ensures the audit ledger is append-only and tamper-evident via payload hashing."))
+
+  (class :community-training-practice/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:community-training-practice/DomainGovernedArtifact])
+    (:primary-key :community-training-practice/entryId)
+    (:required [:community-training-practice/entryId :community-training-practice/eventType :community-training-practice/actorId :community-training-practice/payloadHash :community-training-practice/occurredAt :community-training-practice/decisionId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable record in the audit ledger capturing state transitions and governance events."))
+
+  (relation :community-training-practice/planContainsModules
+    (:from :community-training-practice/TrainingPlan)
+    (:to :community-training-practice/CurriculumModule)
+    (:foreign-key :community-training-practice/planId))
+
+  (relation :community-training-practice/cohortEnrolledInPlan
+    (:from :community-training-practice/LearnerCohort)
+    (:to :community-training-practice/TrainingPlan)
+    (:foreign-key :community-training-practice/cohortId))
+
+  (relation :community-training-practice/planHasGovernanceDecision
+    (:from :community-training-practice/TrainingPlan)
+    (:to :community-training-practice/GovernanceDecision)
+    (:foreign-key :community-training-practice/planId))
+
+  (relation :community-training-practice/planHasAdvisorRecommendation
+    (:from :community-training-practice/TrainingPlan)
+    (:to :community-training-practice/AdvisorRecommendation)
+    (:foreign-key :community-training-practice/planId))
+
+  (relation :community-training-practice/decisionRecordedInLedger
+    (:from :community-training-practice/GovernanceDecision)
+    (:to :community-training-practice/AuditLedgerEntry)
+    (:foreign-key :community-training-practice/decisionId))
+
+  (action :community-training-practice/register-curriculum-module
+    (:target :community-training-practice/CurriculumModule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new module in the curriculum catalog, enforcing that the module is formally recognized and not invented."))
+
+  (action :community-training-practice/approve-training-plan
+    (:target :community-training-practice/TrainingPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a training plan from pending-approval to approved, requiring prerequisite order and hours integrity checks to pass."))
+
+  (action :community-training-practice/commit-governance-decision
+    (:target :community-training-practice/GovernanceDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Commits a governance decision, recording it in the audit ledger and advancing the plan lifecycle."))
+
+  (action :community-training-practice/hold-governance-decision
+    (:target :community-training-practice/GovernanceDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Places a governance decision on hold pending further review or human-approval interrupt resolution."))
+
+  (action :community-training-practice/activate-learner-cohort
+    (:target :community-training-practice/LearnerCohort)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates a learner cohort, linking it to an approved training plan and beginning the intake pipeline."))
+
+  (action :community-training-practice/record-audit-entry
+    (:target :community-training-practice/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the audit ledger capturing a state transition or governance event."))
+
+)

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TrainingPlan } from './TrainingPlan.js';
+import type { Isco2424SchemeEntry } from './Isco2424SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace AdvisorRecommendation {
+export namespace Isco2424Receipt {
   export type PropertyKeys =
-    | 'confidenceScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
-    | 'generatedAt'
     | 'governanceStatus'
-    | 'planId'
-    | 'recommendationId'
-    | 'riskFlags'
-    | 'suggestedModules'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly advisedPlan: $SingleLinkAccessor<TrainingPlan>;
+    readonly schemeEntry: $SingleLinkAccessor<Isco2424SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidenceScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,39 +64,45 @@ export namespace AdvisorRecommendation {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
-     */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlanId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly planId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecommendationId'
+     *   display name: 'ReceiptId'
      */
-    readonly recommendationId: $PropType['string'];
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RiskFlags'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly riskFlags: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SuggestedModules'
+     *   display name: 'RootCid'
      */
-    readonly suggestedModules: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace AdvisorRecommendation {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<AdvisorRecommendation, AdvisorRecommendation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco2424Receipt, Isco2424Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AdvisorRecommendation.Props = keyof AdvisorRecommendation.Props,
-  > = $Osdk.Instance<AdvisorRecommendation, OPTIONS, K>;
+    K extends keyof Isco2424Receipt.Props = keyof Isco2424Receipt.Props,
+  > = $Osdk.Instance<Isco2424Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AdvisorRecommendation.Props = keyof AdvisorRecommendation.Props,
+    K extends keyof Isco2424Receipt.Props = keyof Isco2424Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface AdvisorRecommendation extends $ObjectTypeDefinition {
+export interface Isco2424Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'AdvisorRecommendation';
-  primaryKeyApiName: 'recommendationId';
+  apiName: 'Isco2424Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: AdvisorRecommendation.ObjectSet;
-    props: AdvisorRecommendation.Props;
-    linksType: AdvisorRecommendation.Links;
-    strictProps: AdvisorRecommendation.StrictProps;
-    requiredProps: 'recommendationId';
-    apiName: 'AdvisorRecommendation';
-    description: 'A recommendation produced by the TrainingAdvisor during the advise stage of the langgraph pipeline.';
-    displayName: 'Advisor Recommendation';
+    objectSet: Isco2424Receipt.ObjectSet;
+    props: Isco2424Receipt.Props;
+    linksType: Isco2424Receipt.Links;
+    strictProps: Isco2424Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco2424Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-2424.';
+    displayName: 'ISCO-2424 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface AdvisorRecommendation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      advisedPlan: $ObjectMetadata.Link<TrainingPlan, false>;
+      schemeEntry: $ObjectMetadata.Link<Isco2424SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'recommendationId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceScore'
+       *   display name: 'CanonicalTargetId'
        */
-      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,39 +199,45 @@ export interface AdvisorRecommendation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
-       */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlanId'
+       *   display name: 'OntologyVerificationState'
        */
-      planId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecommendationId'
+       *   display name: 'ReceiptId'
        */
-      recommendationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RiskFlags'
+       *   display name: 'RepositoryAnchorId'
        */
-      riskFlags: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SuggestedModules'
+       *   display name: 'RootCid'
        */
-      suggestedModules: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface AdvisorRecommendation extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.AdvisorRecommendation';
+    rid: 'ri.Isco2424Receipt';
     status: 'ACTIVE';
-    titleProperty: 'recommendationId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const AdvisorRecommendation = {
+export const Isco2424Receipt = {
   type: 'object',
-  apiName: 'AdvisorRecommendation',
+  apiName: 'Isco2424Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'recommendationId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.AdvisorRecommendation',
+    rid: 'ri.Isco2424Receipt',
   },
-} satisfies AdvisorRecommendation & { internalDoNotUseMetadata: { rid: string } } as AdvisorRecommendation;
+} satisfies Isco2424Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco2424Receipt;

@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isco-2424" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isco-242-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.communitytrainingpractice" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isco2424" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsco2424" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Community Training Practice" as const;
-export const ONTOLOGY_SUMMARY = "ISCO-08 2424 ontology for training and staff development professionals, governing curriculum plans, module registration, learner cohorts, and governance decisions." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/community-training-practice-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISCO-2424 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISCO-2424: cloud-itonami-isco-2424" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.ShokugyoGyoseiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isco2424ToRepositoryAnchor",
+    "fromObject": "Isco2424SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isco2424ToCanonicalParent",
+    "fromObject": "Isco2424SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 7 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isco-2424-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,37 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "TrainingPlan": "planId",
-  "CurriculumModule": "moduleId",
-  "LearnerCohort": "cohortId",
-  "GovernanceDecision": "decisionId",
-  "AdvisorRecommendation": "recommendationId",
-  "AuditLedgerEntry": "entryId"
+  "Isco2424SchemeEntry": "schemeEntryId",
+  "Isco2424ConceptNode": "conceptNodeId",
+  "Isco2424CrosswalkEdge": "crosswalkEdgeId",
+  "Isco2424Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "register-curriculum-module": {
-    "objectType": "CurriculumModule",
-    "primaryKey": "moduleId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isco2424SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "approve-training-plan": {
-    "objectType": "TrainingPlan",
-    "primaryKey": "planId"
+  "register-concept-node": {
+    "objectType": "Isco2424ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "commit-governance-decision": {
-    "objectType": "GovernanceDecision",
-    "primaryKey": "decisionId"
-  },
-  "hold-governance-decision": {
-    "objectType": "GovernanceDecision",
-    "primaryKey": "decisionId"
-  },
-  "activate-learner-cohort": {
-    "objectType": "LearnerCohort",
-    "primaryKey": "cohortId"
-  },
-  "record-audit-entry": {
-    "objectType": "AuditLedgerEntry",
-    "primaryKey": "entryId"
+  "record-crosswalk-edge": {
+    "objectType": "Isco2424CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
